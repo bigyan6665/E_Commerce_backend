@@ -1,3 +1,4 @@
+from fastapi.middleware.cors import CORSMiddleware
 from app.routing import products_routing
 from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import JSONResponse
@@ -45,17 +46,17 @@ app.openapi = custom_openapi
 def on_startup():
     Base.metadata.create_all(bind=engine)
 
-# for consistent exception
-@app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, exc: HTTPException):
-    return JSONResponse(
-        status_code=exc.status_code, # explicit status code
-        content={ # this format is followed whenever HTTPException is raised
-            "success": False,
-            "message": str(exc.detail), # explicit detail
-            "error_code": "HTTP_ERROR"
-        },
-    )
+# # for consistent exception
+# @app.exception_handler(HTTPException)
+# async def http_exception_handler(request: Request, exc: HTTPException):
+#     return JSONResponse(
+#         status_code=exc.status_code, # explicit status code
+#         content={ # this format is followed whenever HTTPException is raised
+#             "success": False,
+#             "message": str(exc.detail), # explicit detail
+#             "error_code": "HTTP_ERROR"
+#         },
+#     )
 # for consistent pydantic validation error
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -69,6 +70,13 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         },
     )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def root():
