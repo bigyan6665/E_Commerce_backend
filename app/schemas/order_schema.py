@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field
 from datetime import datetime
+
+from pydantic import BaseModel, Field
 
 
 class OrderCreate(BaseModel):
@@ -15,6 +16,8 @@ class OrderItemResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 from app.schemas.customers_schema import CustomerBase
+
+
 class OrderResponse(BaseModel):
     id:int
     user: CustomerBase

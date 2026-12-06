@@ -1,14 +1,16 @@
-from pwdlib import PasswordHash
-import jwt
-from app.config.app_config import getAppConfig
-from datetime import datetime,timezone,timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
-from app.database.redis import redis_client
-from app.database import cloudinary_ # triggers cloudinary.config and thus cloudinary.upload() can work
-import cloudinary.uploader
+
 import cloudinary.api
 import cloudinary.exceptions
+import cloudinary.uploader
+import jwt
 from fastapi import UploadFile
+from pwdlib import PasswordHash
+
+from app.config.app_config import getAppConfig
+from app.database.redis import redis_client
+
 
 def hashPassword(password:str)->str:
     password_hasher = PasswordHash.recommended()
@@ -22,7 +24,7 @@ def createAccessToken(data:dict)->str:
     config = getAppConfig()
     payload = data.copy()
 
-    expiry_time = datetime.now(timezone.utc) + timedelta(minutes=config.access_token_expire_minutes)
+    expiry_time = datetime.now(UTC) + timedelta(minutes=config.access_token_expire_minutes)
     payload.update({
         "exp":expiry_time, # expiry timestamp for each access token
         "jti":str(uuid4()) # unique token id for each access token
@@ -40,7 +42,7 @@ def decodeAccessToken(token:str)->dict:
 
 def blacklist_token(jti:str,exp_timestamp:int):
     key = f"Blacklisted with JTI = {jti}"
-    ttl = int(exp_timestamp - datetime.now(timezone.utc).timestamp())
+    ttl = int(exp_timestamp - datetime.now(UTC).timestamp())
     if ttl > 0:
         redis_client.set(name=key,value="1",ex=ttl)
 
@@ -65,7 +67,7 @@ def upload_image(image:UploadFile,folder:str)->dict:
     }
 
 def delete_image(public_id:str):
-    res = cloudinary.uploader.destroy(public_id=public_id)
+    cloudinary.uploader.destroy(public_id=public_id)
 
 # If asset's public_id = users/123/profile.jpg
 # users/123 is the folder_path inside which profile.jpg lies

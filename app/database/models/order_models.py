@@ -1,8 +1,15 @@
 
-from app.database.db import Base
-from sqlalchemy import Integer,DateTime,Float,ForeignKey,func
-from sqlalchemy.orm import Mapped,mapped_column,relationship
 from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database.db import Base
+
+if TYPE_CHECKING: # importing types only for linting purpose
+    from app.database.models.product_models import Product
+    from app.database.models.user_models import User
 
 class Order(Base):
     __tablename__ = "orders"

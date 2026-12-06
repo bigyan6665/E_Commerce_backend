@@ -1,18 +1,19 @@
-from fastapi.middleware.cors import CORSMiddleware
-from app.routing import products_routing
-from fastapi import FastAPI,HTTPException,Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from app.routing import customers_routing
-from app.routing import auth_routing
-from app.routing import customer_profile_routing
-from app.routing import order_routing
-from fastapi.staticfiles import StaticFiles
-from app.routing import admin_routing
-from app.database.models import *
-from app.database.db import engine
-from app.database.db import Base
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import JSONResponse
+
+from app.database.db import Base, engine
+from app.database.models import *
+from app.routing import (
+    admin_routing,
+    auth_routing,
+    customer_profile_routing,
+    customers_routing,
+    order_routing,
+    products_routing,
+)
 
 app = FastAPI()
 

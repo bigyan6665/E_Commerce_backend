@@ -1,5 +1,7 @@
 from pydantic import BaseModel
+
 from app.schemas.customerprofile_schema import Operation
+
 
 class ProductBase(BaseModel):
     name:str

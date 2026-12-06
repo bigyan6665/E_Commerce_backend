@@ -1,5 +1,7 @@
+from functools import lru_cache  # Least Recently Used (LRU) cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from functools import lru_cache # Least Recently Used (LRU) cache
+
 
 class AppConfig(BaseSettings):
     database_url: str

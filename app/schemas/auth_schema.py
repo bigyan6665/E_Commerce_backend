@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field, EmailStr, field_validator, ValidationInfo
-from datetime import datetime
 from enum import Enum
+
+from pydantic import BaseModel, EmailStr, Field, ValidationInfo, field_validator
+
 
 class Roles(str,Enum):
     customer = "customer"

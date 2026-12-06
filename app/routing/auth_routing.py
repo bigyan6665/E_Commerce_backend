@@ -1,19 +1,26 @@
-from fastapi import APIRouter, HTTPException, Depends, status
-from app.schemas.auth_schema import SignupBase,LoginBase
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+
 from app.database.db import get_db
-from app.database.models.user_models import User
-from app.helper import hashPassword,verifyPassword, createAccessToken, blacklist_token,decodeAccessToken,is_token_blacklisted
-from app.dependencies import oauth2_schema
+from app.database.models.user_models import CustomerProfile, User
+from app.dependencies import PermissionChecker, oauth2_schema
+from app.helper import (
+    blacklist_token,
+    createAccessToken,
+    decodeAccessToken,
+    hashPassword,
+    is_token_blacklisted,
+    verifyPassword,
+)
 from app.schemas.apiresponse_schema import APIResponse
-from app.database.models.user_models import CustomerProfile
-from app.dependencies import PermissionChecker
-from app.schemas.auth_schema import Roles
+from app.schemas.auth_schema import LoginBase, Roles, SignupBase
 
 router = APIRouter(prefix="/auth")
 
 @router.post("/signup/",response_model=APIResponse)
-def signup(signupDetails:SignupBase, db:Session = Depends(get_db)):
+def signup(signupDetails:SignupBase, db:Annotated[Session, Depends(get_db)]):
     """
     all users registered from this endpoint will have role = "customer"
     """
@@ -35,11 +42,11 @@ def signup(signupDetails:SignupBase, db:Session = Depends(get_db)):
         db.refresh(user)
     except Exception as e:
         db.rollback()
-        raise HTTPException(detail=f"Error while creating account:{str(e)}",status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        raise HTTPException(detail=f"Error while creating account:{e!s}",status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from e
     return APIResponse(message="Signup successful",success=True)
 
 @router.post("/login/",response_model=APIResponse[dict])
-def login(loginDetails:LoginBase,db:Session= Depends(get_db)):
+def login(loginDetails:LoginBase,db:Annotated[Session,Depends(get_db)]):
     user = db.query(User).filter(User.email == loginDetails.email).first()
     if user is None:
         raise HTTPException(detail="The email is not registered",status_code=status.HTTP_404_NOT_FOUND)
@@ -66,5 +73,5 @@ def logout(token:str = Depends(oauth2_schema)):
             blacklist_token(jti=jti,exp_timestamp=exp_timestamp)
             return APIResponse(message="Logged out successfully",success=True)
         return APIResponse(message="Already logged out",success=True)
-    except Exception:
-        raise HTTPException(detail="Unauthorized token",status_code=status.HTTP_401_UNAUTHORIZED)
+    except Exception as e:
+        raise HTTPException(detail="Unauthorized token",status_code=status.HTTP_401_UNAUTHORIZED) from e

@@ -1,9 +1,14 @@
-from app.database.db import Base
-from typing import Optional
-from sqlalchemy import Integer,String,Boolean,DateTime,Float,ForeignKey,func
-from sqlalchemy.orm import Mapped,mapped_column,relationship
 from datetime import datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database.db import Base
 from app.schemas.auth_schema import Roles
+
+if TYPE_CHECKING:  # importing types only for linting purpose
+    from app.database.models.order_models import Order
 
 class User(Base):
     __tablename__ = "users"
@@ -21,7 +26,7 @@ class User(Base):
     # users(with role=customers) and customers_profiles have one-one relationship
     customer_profile: Mapped["CustomerProfile"] = relationship(back_populates="user",cascade="all, delete-orphan",uselist=False)
     # users(with role=customers) and orders have one-many relationship
-    orders: Mapped[Optional[list["Order"]]] = relationship(back_populates="user",cascade="all, delete-orphan",uselist=True)
+    orders: Mapped[list["Order"] | None] = relationship(back_populates="user",cascade="all, delete-orphan",uselist=True)
 
 class CustomerProfile(Base):
     __tablename__ = "customers_profiles"

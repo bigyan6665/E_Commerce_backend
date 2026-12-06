@@ -1,18 +1,20 @@
-from fastapi import APIRouter, Depends, HTTPException,status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.config.app_config import getAppConfig
+from app.database.db import get_db
+from app.database.models.user_models import User
 from app.helper import hashPassword
 from app.schemas.apiresponse_schema import APIResponse
-from app.database.models.user_models import User
-from sqlalchemy.orm import Session
-from app.database.db import get_db
-from app.schemas.auth_schema import AdminCreate
-from app.config.app_config import getAppConfig
-from app.schemas.auth_schema import Roles
+from app.schemas.auth_schema import AdminCreate, Roles
 
 router = APIRouter(prefix="/admin")
 
 # just for inserting an admin
 @router.post("/add/",response_model=APIResponse)
-def add_admin(admin:AdminCreate, db:Session = Depends(get_db)):
+def add_admin(admin:AdminCreate, db:Annotated[Session, Depends(get_db)]):
     """
     all users registered from this endpoint will have role = "admin"
     """
@@ -37,7 +39,7 @@ def add_admin(admin:AdminCreate, db:Session = Depends(get_db)):
         db.add(user)
         db.commit()
         db.refresh(user)
-    except:
+    except Exception as exc:
         db.rollback()
-        raise HTTPException(detail="Error while creating account",status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        raise HTTPException(detail="Error while creating account",status_code=status.HTTP_500_INTERNAL_SERVER_ERROR) from exc
     return APIResponse(message="Admin creation successful",success=True)

@@ -1,4 +1,5 @@
 import redis
+
 from app.config.app_config import getAppConfig
 
 config = getAppConfig()

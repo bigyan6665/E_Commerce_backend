@@ -1,4 +1,5 @@
 import cloudinary
+
 from app.config.app_config import getAppConfig
 
 conf = getAppConfig()

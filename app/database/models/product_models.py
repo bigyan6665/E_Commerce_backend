@@ -1,6 +1,12 @@
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Float, Integer, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.database.db import Base
-from sqlalchemy import Integer,String,Float
-from sqlalchemy.orm import Mapped,mapped_column,relationship
+
+if TYPE_CHECKING:  # importing types only for linting purpose
+    from app.database.models.order_models import OrderItem
 
 class Product(Base):
     __tablename__ = "products"
