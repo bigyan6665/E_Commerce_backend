@@ -9,3 +9,4 @@ PyJWT
 redis
 cloudinary
 psycopg2
+ruff

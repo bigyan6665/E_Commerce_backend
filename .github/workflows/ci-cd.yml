@@ -1,0 +1,50 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.10"
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Scan Repository for Secrets
+      uses: gitleaks/gitleaks-action@v2
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # github creates and injects this token for each workflow
+        
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v3
+      with:
+        python-version:  ${{ env.PYTHON_VERSION }}
+        
+    - name: Install dependencies
+      run: |
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        
+    - name: Lint with ruff
+      run: |
+        # stop if there are Python linting and formatting errors
+        ruff check .
+        
+  cd:
+    name: CD
+    needs: ci
+    runs-on: ubuntu-latest
+        
+    steps:
+      - name: Trigger deployment on render
+        run:  curl -X POST "${{ secrets.ECOMMERCE_BACKEND_RENDER_DEPLOY_HOOK }}"

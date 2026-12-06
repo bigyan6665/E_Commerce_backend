@@ -63,13 +63,19 @@ def delete_order(order_id:int,db:Session = Depends(get_db),current_user:dict = D
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,detail=f"{str(e)}")
     return APIResponse(message="Order deleted successfully",success=True)
 
-@router.get("/orders_by_userid/{user_id}",response_model=APIResponse[list[OrderResponse]])
-def orders_by_user_id(user_id:int,db:Session = Depends(get_db)):
+@router.get("/orders_by_userid/{user_id}", response_model=APIResponse[list[OrderResponse]])
+def orders_by_user_id(user_id: int, db: Session = Depends(get_db)):
     matched_orders = db.query(Order).filter(Order.user_id == user_id).all()
-    if matched_orders is None or len(matched_orders) == 0:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="Order not found")
-    for order in matched_orders:
-        for item in order.items:
-            
-    return APIResponse(message="Order fetched succesfully",success=True,content=matched_orders)
+
+    if not matched_orders:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Order not found",
+        )
+
+    return APIResponse(
+        message="Order fetched successfully",
+        success=True,
+        content=matched_orders,
+    )
     
