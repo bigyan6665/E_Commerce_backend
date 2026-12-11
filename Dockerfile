@@ -2,6 +2,7 @@
 FROM python:3.12-slim AS build-stage
 WORKDIR /src
 COPY requirements.txt /src/
+COPY /alembic /src/alembic/
 COPY /app /src/app/
 
 # install build tools for system build libraries like psycopg2 becasue python:3.12-slim does not have it
@@ -22,8 +23,8 @@ RUN pip install -r requirements.txt
 FROM python:3.12-slim AS production-stage
 WORKDIR /src
 COPY --from=build-stage /src/app /src/app/
-COPY --from=build-stage /src/.venv /src/.venv/
 COPY --from=build-stage /src/alembic /src/alembic/
+COPY --from=build-stage /src/.venv /src/.venv/
 ENV PATH="/src/.venv/bin:$PATH"
 
 # install run time library for system build libraries like psycopg2 becasue python:3.12-slim does not have it
