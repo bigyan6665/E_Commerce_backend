@@ -20,7 +20,4 @@ logs/
 *.sqlite
 *.sqlite-journal
 
-alembic/
-alembic.ini
-
 uvicorn.log
