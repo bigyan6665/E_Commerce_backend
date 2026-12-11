@@ -74,4 +74,5 @@ jobs:
           tags: ${{ env.IMAGE }} # commit specific tag defined above
 
       - name: Trigger deployment on render
-        run:  curl -X POST "${{ secrets.ECOMMERCE_BACKEND_RENDER_DEPLOY_HOOK }}?imgURL=${{ env.IMAGE }}"
+        run:  curl -f -X POST "${{ secrets.ECOMMERCE_BACKEND_RENDER_DEPLOY_HOOK }}" \
+              --url-query "imgURL=${{ env.IMAGE }}"
