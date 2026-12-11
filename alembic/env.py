@@ -1,7 +1,6 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 
@@ -20,6 +19,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 from app.database.db import Base
 from app.database.models import *
+
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
@@ -28,6 +28,8 @@ target_metadata = Base.metadata
 # ... etc.
 
 from app.config.app_config import getAppConfig
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
