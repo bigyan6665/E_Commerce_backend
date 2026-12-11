@@ -1,0 +1,46 @@
+
+# ------------------ VERSION CONTROL ---------------
+.git/
+.github/
+.gitignore
+
+# ------------------ PYTHON AND UV BUILD ARTIFACTS -------------
+**/__pycache__/
+**/*.py[cod]
+**/*.pyd
+**/.uv/
+**/.venv/
+**/env/
+**/venv/
+**/.eggs/
+**/*.egg-info/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.pyright/
+**/.pytest_cache/
+**/.tox/
+
+# ------------------ ENVIRONMENT FILES AND SECRETS ----------
+.env
+.env.*
+!.env.example
+
+# ------------------ IDE AND DEVELOPMENT WORKSPACES ------------
+**/.vscode/
+**/.idea/
+**/*.swp
+
+# ------------------ TESTING AND COVERAGE ARTIFACTS ----------
+**/.coverage
+**/htmlcov/
+**/coverage/
+**/test-results/
+
+# ------------------ LOGS AND TEMPORARY FILES -----------
+**/*.log
+**/*.tmp
+**/*.bak
+
+# ------------------ OPERATING SYSTEM FILES ----------------
+**/.DS_Store
+**/Thumbs.db
