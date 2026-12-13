@@ -7,7 +7,9 @@ COPY /alembic /src/alembic/
 COPY /app /src/app/
 
 # install build tools for system build libraries like psycopg2 becasue python:3.12-slim does not have it
-RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends build-essential libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python -m venv .venv
@@ -31,7 +33,9 @@ COPY --from=build-stage --chown=appuser:appuser /src/.venv /src/.venv/
 ENV PATH="/src/.venv/bin:$PATH"
 
 # install run time library for system build libraries like psycopg2 becasue python:3.12-slim does not have it
-RUN apt-get update && apt-get install -y --no-install-recommends libpq5 \
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 USER appuser
