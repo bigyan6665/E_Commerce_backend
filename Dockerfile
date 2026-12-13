@@ -23,15 +23,17 @@ RUN pip install -r requirements.txt
 # ---------------------------- Stage2 ---------------------------------------------
 FROM python:3.12-slim AS production-stage
 WORKDIR /src
-COPY --from=build-stage /src/app /src/app/
-COPY --from=build-stage /src/alembic.ini /src/
-COPY --from=build-stage /src/alembic /src/alembic/
-COPY --from=build-stage /src/.venv /src/.venv/
+RUN useradd --create-home --uid 1000 appuser  
+COPY --from=build-stage --chown=appuser:appuser /src/app /src/app/
+COPY --from=build-stage --chown=appuser:appuser /src/alembic.ini /src/
+COPY --from=build-stage --chown=appuser:appuser /src/alembic /src/alembic/
+COPY --from=build-stage --chown=appuser:appuser /src/.venv /src/.venv/
 ENV PATH="/src/.venv/bin:$PATH"
 
 # install run time library for system build libraries like psycopg2 becasue python:3.12-slim does not have it
 RUN apt-get update && apt-get install -y --no-install-recommends libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
+USER appuser
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
