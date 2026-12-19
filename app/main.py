@@ -83,6 +83,10 @@ app.add_middleware(
 def root():
     return {"message":"Welcome to my E-commerce Backend"}
 
+@app.get("/healthcheck")
+async def healthcheck():
+    return {"status": "healthy"}
+
 # registering routes(defined using APIRouter)
 app.include_router(admin_routing.router)
 app.include_router(auth_routing.router)

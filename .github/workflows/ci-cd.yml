@@ -130,3 +130,19 @@ jobs:
         run:  |
               curl --fail-with-body -X POST "$DEPLOY_HOOK" \
               --url-query "imgURL=$IMAGE"
+
+      - name: Post deploy health check
+        uses: jtalk/url-health-check-action@v5
+        with:
+          url:  ${{ secrets.BACKEND_HEALTHCHECK_URL }}
+          initial-delay: 20s
+          max-attempts: 12
+          retry-delay: 10s 
+          retry-all: true
+
+      - name: Prune old images in GHCR (keep latest 10)
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: e-commerce-backend
+          package-type: container
+          min-versions-to-keep: 10
