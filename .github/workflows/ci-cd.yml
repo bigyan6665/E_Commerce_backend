@@ -96,7 +96,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./Dockerfile 
+          file: ./Dockerfile.prod
           platforms: linux/amd64 
           tags: ${{ env.IMAGE }}
           push: false 

@@ -26,18 +26,20 @@ RUN pip install -r requirements.txt
 FROM python:3.12-slim AS production-stage
 WORKDIR /src
 RUN useradd --create-home --uid 1000 appuser  
-COPY --from=build-stage --chown=appuser:appuser /src/app /src/app/
-COPY --from=build-stage --chown=appuser:appuser /src/alembic.ini /src/
-COPY --from=build-stage --chown=appuser:appuser /src/alembic /src/alembic/
-COPY --from=build-stage --chown=appuser:appuser /src/.venv /src/.venv/
-ENV PATH="/src/.venv/bin:$PATH"
 
 # install run time library for system build libraries like psycopg2 becasue python:3.12-slim does not have it
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends libpq5 \
+    && apt-get install -y --no-install-recommends libpq5 nginx \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=build-stage --chown=appuser:appuser /src/app /src/app/
+COPY --from=build-stage --chown=appuser:appuser /src/alembic.ini /src/
+COPY --from=build-stage --chown=appuser:appuser /src/alembic /src/alembic/
+COPY --from=build-stage --chown=appuser:appuser /src/.venv /src/.venv/
+COPY nginx.local.conf entrypoint.local.sh /src/
+ENV PATH="/src/.venv/bin:$PATH"
+
 USER appuser
-EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 10000
+CMD ["sh", "/src/entrypoint.local.sh"]
