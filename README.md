@@ -22,3 +22,7 @@ Developed a role-based backend system for E-commerce business.
     <td><img src="https://github.com/bigyan6665/E_Commerce_backend/blob/main/docs/ERD.png" width="400"/></td>
   </tr>
 </table>
+
+**Runtime Deployment Architecture**
+---
+<img src="https://github.com/bigyan6665/E_Commerce_backend/blob/main/docs/runtime-deploymenr-env.drawio.png" width="400"/>
