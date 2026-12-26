@@ -9,10 +9,10 @@ Developed a role-based backend system for E-commerce business.
 
 **Tech Stack**
 ---
-- FastAPI
-- SQLite
-- SQLAlchemy, Pydantic
+- FastAPI, Pydantic
+- PostgreSQL, SQLAlchemy
 - Redis(for blocklisting JWTs), Cloudinary
+- Nginx as reverse proxy
 
 **Documentation**
 ---
@@ -22,6 +22,10 @@ Developed a role-based backend system for E-commerce business.
     <td><img src="https://github.com/bigyan6665/E_Commerce_backend/blob/main/docs/ERD.png" width="400"/></td>
   </tr>
 </table>
+
+**CI/CD Workflow**
+---
+<img src="https://github.com/bigyan6665/E_Commerce_backend/blob/40e33b17064ea5b406334e762f759561cfab3adf/docs/CI_CD%20Workflow.drawio.png" width="600"/>
 
 **Runtime Deployment Architecture**
 ---
