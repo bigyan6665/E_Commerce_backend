@@ -16,7 +16,8 @@ class AppConfig(BaseSettings):
     CLOUDINARY_API_KEY: str
     CLOUDINARY_API_SECRET: str
     ADMIN_CREATE_KEY : str
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore") 
+    # This tells Pydantic to load environment variables from a .env file and ignore any extra fields not defined in the model.
 
 @lru_cache # When the same inputs occur again, it returns the cached result instead of recomputing, significantly improving speed.
 def getAppConfig():# this method gives appconfig obj whenever called

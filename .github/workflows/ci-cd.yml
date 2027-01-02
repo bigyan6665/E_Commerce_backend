@@ -59,7 +59,7 @@ jobs:
         cache: pip
         
     - name: Install dependencies
-      run: python -m pip install -r requirements.txt
+      run: python -m pip install -r requirements_dev.txt
 
     - name: Install ruff
       run: python -m pip install ruff==0.16.6
@@ -68,6 +68,9 @@ jobs:
       run: |
         # stop if there are Python linting and formatting errors
         ruff check .
+
+    - name: Run Tests
+      run: pytest -v
         
   cd:
     name: CD

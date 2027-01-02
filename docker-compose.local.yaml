@@ -3,6 +3,9 @@ name: ecommerce-backend-service
 services:
   my-app:
     image: ecommerce-backend-service:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.local
     container_name: my-app
     ports:
       - 10001:10000

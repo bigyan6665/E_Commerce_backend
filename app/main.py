@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,7 +17,14 @@ from app.routing import (
     products_routing,
 )
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)  # runs on startup
+    yield
+    # shutdown code goes here, if any
+
+app = FastAPI(lifespan=lifespan) # app uses the lifespan context manager to handle startup and shutdown events.
+
 
 # Customize OpenAPI so Swagger UI shows Bearer token input instead of username/password
 def custom_openapi():
@@ -43,10 +52,7 @@ def custom_openapi():
 app.openapi = custom_openapi
 
 
-@app.on_event("startup")
-def on_startup():
-    Base.metadata.create_all(bind=engine)
-
+# ============================== Global Exception Handlers =========================================
 # # for consistent exception
 # @app.exception_handler(HTTPException)
 # async def http_exception_handler(request: Request, exc: HTTPException):
@@ -58,6 +64,7 @@ def on_startup():
 #             "error_code": "HTTP_ERROR"
 #         },
 #     )
+
 # for consistent pydantic validation error
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -70,7 +77,10 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "error_code": "VALIDATION_ERROR",
         },
     )
+# ======================================================================================================
 
+
+# ============================================ Middlewares =====================================================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -78,7 +88,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# ======================================================================================================
 
+
+# =============================================== routes ==========================================================
 @app.get("/")
 def root():
     return {"message":"Welcome to my E-commerce Backend"}
@@ -94,3 +107,4 @@ app.include_router(customers_routing.router)
 app.include_router(customer_profile_routing.router)
 app.include_router(products_routing.router)
 app.include_router(order_routing.router)
+# =====================================================================================================
