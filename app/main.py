@@ -17,6 +17,7 @@ from app.routing import (
     products_routing,
 )
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)  # runs on startup

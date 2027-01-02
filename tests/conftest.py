@@ -1,13 +1,12 @@
-from app.main import app
+import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import sessionmaker
-from app.database.db import Base
-from app.database.db import get_db
-from fastapi.testclient import TestClient
-import pytest
+
+from app.database.db import Base, get_db
 from app.database.models.user_models import User
 from app.helper import hashPassword
-import pytest
+from app.main import app
 
 # NOTE: conftest.py: Special file to share fixtures across test files without importing them.
 # NOTE: The test file name convention is important. pytest automatically discovers tests in files that start with test_ or end with _test.py.
@@ -27,7 +26,7 @@ test_engine = create_engine(url=TEST_DB_URL,
 # create session factory
 local_test_session = sessionmaker(bind=test_engine,
                                         expire_on_commit=False,  # Prevents errors when accessing attributes after commit
-                                        autoflush=False #
+                                        autoflush=False
 )
 
 
