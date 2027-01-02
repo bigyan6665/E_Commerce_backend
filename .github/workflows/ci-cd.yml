@@ -70,6 +70,19 @@ jobs:
         ruff check .
 
     - name: Run Tests
+      env: # dummy environment variables for app_config.py to run tests in CI/CD pipeline
+        DATABASE_URL: "sqlite:///:memory:"
+        SECRET_KEY: "ci-test-only-key"
+        ALGORITHM: "HS256"
+        ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+        REDIS_HOST: "localhost"
+        REDIS_PORT: "6379"
+        REDIS_DB_USERNAME: "test"
+        REDIS_DB_PASSWORD: "test"
+        CLOUDINARY_CLOUD_NAME: "test"
+        CLOUDINARY_API_KEY: "test"
+        CLOUDINARY_API_SECRET: "test"
+        ADMIN_CREATE_KEY: "test"
       run: pytest -v
         
   cd:
